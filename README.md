@@ -13,6 +13,18 @@ This repo currently packages the checked-in Cheat Engine 7.6 `ceserver` binaries
 
 At runtime the module stages the selected payload under `/data/cheatengine`, which matches the usual CEServer layout on Android.
 
+## Connecting from Cheat Engine
+
+The module starts `ceserver` automatically on device boot, but `adb` port forwarding still has to be created from the host computer.
+
+Use:
+
+```bash
+adb forward tcp:52736 tcp:52736
+```
+
+Then connect Cheat Engine to `127.0.0.1:52736`.
+
 ## Building
 
 ```bash
