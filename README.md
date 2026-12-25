@@ -2,15 +2,15 @@
 
 **Cheat Engine 7.7 server for rooted Android, packaged for KernelSU and temporary-root workflows.**
 
-[![Release](https://img.shields.io/badge/release-v7.7.2--ksu-blue)](../../releases/tag/v7.7.2-ksu)
+[![Release](https://img.shields.io/badge/release-v7.7.2--ksu-blue)](https://github.com/balu100/CEServer-KSU/releases/tag/v7.7.2-ksu)
 [![Architecture](https://img.shields.io/badge/architecture-ARM64-blue)](ksu-ceserver/)
-[![Status](https://img.shields.io/badge/status-experimental-orange)](../../releases/tag/v7.7.2-ksu)
+[![Status](https://img.shields.io/badge/status-experimental-orange)](https://github.com/balu100/CEServer-KSU/releases/tag/v7.7.2-ksu)
 
 CEServer-KSU wraps the official Cheat Engine 7.7 ARM64 server in a systemless KernelSU module. It is designed to be started only when needed, including on temporary-root / late-load setups, without boot-time injection or changes to SELinux.
 
 ## Download
 
-**[Download the latest experimental release](../../releases/tag/v7.7.2-ksu)** — choose `CEServer-KernelSU-7.7.2-arm64.zip` from the assets, not the automatically generated source archive.
+**[Download the latest experimental release](https://github.com/balu100/CEServer-KSU/releases/tag/v7.7.2-ksu)** — choose `CEServer-KernelSU-7.7.2-arm64.zip` from the assets, not the automatically generated source archive.
 
 ## Features
 
@@ -61,11 +61,10 @@ If startup fails, leave SELinux enforcing and consult the [usage and troubleshoo
 The wrapper source lives in [`ksu-ceserver/`](ksu-ceserver/). Download [the official CEServer 7.7 archive](https://www.cheatengine.org/download/ceserver77.zip), then run:
 
 ```sh
-cd ksu-ceserver
 python3 build.py /path/to/ceserver77.zip
 ```
 
-The build verifies the archive and each payload against recorded SHA-256 hashes. ZIP metadata may differ between builds. [Release checksum](ksu-ceserver/RELEASE-SHA256.txt) · [Payload hashes](ksu-ceserver/SHA256SUMS) · [Changelog](ksu-ceserver/CHANGELOG.md)
+The root build command delegates to the current KernelSU packager. It verifies the archive and each payload against recorded SHA-256 hashes. Native binaries are obtained from the official archive at build time rather than duplicated in Git. ZIP metadata may differ between builds; the released ZIP's contents can be reproduced byte-for-byte. [Release checksum](ksu-ceserver/RELEASE-SHA256.txt) · [Payload hashes](ksu-ceserver/SHA256SUMS) · [Changelog](ksu-ceserver/CHANGELOG.md)
 
 ## Credits and project history
 
@@ -74,4 +73,4 @@ The build verifies the archive and each payload against recorded SHA-256 hashes.
 - [ViRb3/magisk-frida](https://github.com/ViRb3/magisk-frida) — packaging approach credited by the upstream project.
 - [KernelSU](https://github.com/tiann/KernelSU) — root and module framework.
 
-This is an independently maintained downstream wrapper, not an official release of Cheat Engine or KernelSU. The original upstream 7.6 packaging remains in the repository for historical reference; use the **7.7.2-ksu** release and its dedicated build directory for this project.
+This is an independently maintained downstream wrapper, not an official release of Cheat Engine or KernelSU. The legacy upstream 7.6 packaging is preserved in [Git history](https://github.com/balu100/CEServer-KSU/tree/96659be1d1e557cf5909d1b0ffc4b0dd1d32c4e8), not in the active source tree. The **7.7.2-ksu** module is the only active build target.

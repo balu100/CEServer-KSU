@@ -1,6 +1,6 @@
 # CEServer 7.7 for KernelSU (experimental)
 
-ARM64-only module wrapper for temporary-root / late-load KernelSU. This is a downstream variant of [CLOEI/magisk-ceserver](https://github.com/CLOEI/magisk-ceserver); legacy upstream files are preserved outside this directory. The native payload is from the [Cheat Engine project](https://www.cheatengine.org/). This is not an official Cheat Engine or KernelSU release.
+ARM64-only module wrapper for temporary-root / late-load KernelSU. This is a downstream variant of [CLOEI/magisk-ceserver](https://github.com/CLOEI/magisk-ceserver); legacy upstream files are preserved in Git history, not in the active source tree. The native payload is from the [Cheat Engine project](https://www.cheatengine.org/). This is not an official Cheat Engine or KernelSU release.
 
 **Important:** The upstream native server is unauthenticated. The wrapper's firewall is a mitigation, not a guarantee. Never expose it to untrusted clients. Use USB ADB, with wireless ADB disabled and other networks disconnected during initial testing. No actual Android hardware or SELinux compatibility test, packet-level firewall verification, full reverse engineering, or end-to-end Cheat Engine test has been performed. See [USAGE.txt](USAGE.txt) for limitations, install and rollback instructions.
 
