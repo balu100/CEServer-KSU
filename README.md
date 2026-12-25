@@ -34,25 +34,42 @@ CEServer-KSU wraps the official Cheat Engine 7.7 ARM64 server in a systemless Ke
 5. Connect a trusted PC via USB ADB:
 
    ```sh
-   adb forward tcp:52736 tcp:52736
+   adb forward tcp:45000 tcp:52736
    ```
 
-6. In Cheat Engine 7.7 on the PC, select the network process connection and connect to `127.0.0.1:52736`.
+6. In Cheat Engine 7.7 on the PC, select the network process connection and connect to `127.0.0.1:45000`. The Android server still listens on port `52736`.
 
 Tap **Action** again to stop the server. Remove the forwarding rule with:
 
 ```sh
-adb forward --remove tcp:52736
+adb forward --remove tcp:45000
 ```
 
 Stop the server before updating or uninstalling the module.
+
+### Windows: ADB bind error 10013
+
+Windows can reserve TCP port ranges (for example, when Hyper-V, WSL2 or HNS is in use). If `adb forward` reports `cannot bind listener` or Winsock error `10013`, check the reserved ranges:
+
+```powershell
+netsh interface ipv4 show excludedportrange protocol=tcp
+```
+
+Choose an unused, non-reserved **PC-side** port, or let ADB select one automatically:
+
+```sh
+adb forward tcp:0 tcp:52736
+adb forward --list
+```
+
+Connect Cheat Engine to `127.0.0.1` using the assigned local port. Keep the device-side port at `52736`. Remove the forwarding rule using the same assigned local port when finished. No changes to Windows port reservations or the installed module are necessary.
 
 ## Security and compatibility
 
 > [!WARNING]
 > The official CEServer protocol is unauthenticated and the native server runs as root. The firewall guard reduces exposure but cannot guarantee isolation if Android resets the rules or another privileged process interferes. Only use it with trusted clients and systems you are authorized to inspect. Do not expose it to untrusted networks.
 
-The installer, ZIP integrity, binary provenance, and simulated startup, shutdown and firewall failure handling were checked. Real Android hardware (including Android 17), SELinux behavior, packet-level protection, extension loading and full end-to-end operation have **not** been verified. The native binaries have not undergone full malware reverse engineering. This is an experimental pre-release, not a production security guarantee.
+The installer, ZIP integrity, binary provenance, and simulated startup, shutdown and firewall failure handling were checked. A successful connection using USB ADB forwarding on a POCO X8 Pro Max with temporary root was reported by the project owner. This is a real-device connection report, not a comprehensive compatibility test; packet-level protection, extension loading, SELinux compatibility across devices and all Cheat Engine operations remain unverified. The native binaries have not undergone full malware reverse engineering. This is an experimental pre-release, not a production security guarantee.
 
 If startup fails, leave SELinux enforcing and consult the [usage and troubleshooting notes](ksu-ceserver/USAGE.txt).
 
