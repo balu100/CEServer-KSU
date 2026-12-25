@@ -1,39 +1,77 @@
-# MagiskCEServer
+# CEServer-KSU
 
-`MagiskCEServer` packages Cheat Engine's `ceserver` as a Magisk, KernelSU, and APatch module so it starts automatically on Android boot.
+**Cheat Engine 7.7 server for rooted Android, packaged for KernelSU and temporary-root workflows.**
 
+[![Release](https://img.shields.io/badge/release-v7.7.2--ksu-blue)](../../releases/tag/v7.7.2-ksu)
+[![Architecture](https://img.shields.io/badge/architecture-ARM64-blue)](ksu-ceserver/)
+[![Status](https://img.shields.io/badge/status-experimental-orange)](../../releases/tag/v7.7.2-ksu)
 
-## Supported architectures
+CEServer-KSU wraps the official Cheat Engine 7.7 ARM64 server in a systemless KernelSU module. It is designed to be started only when needed, including on temporary-root / late-load setups, without boot-time injection or changes to SELinux.
 
-`arm64`, `arm`, `x86`, `x86_64`
+## Download
 
-## Included payload
+**[Download the latest experimental release](../../releases/tag/v7.7.2-ksu)** — choose `CEServer-KernelSU-7.7.2-arm64.zip` from the assets, not the automatically generated source archive.
 
-This repo currently packages the checked-in Cheat Engine 7.6 `ceserver` binaries and matching support libraries from the local `ceserver/` directory.
+## Features
 
-At runtime the module stages the selected payload under `/data/cheatengine`, which matches the usual CEServer layout on Android.
+| Feature | Behavior |
+| --- | --- |
+| Root manager | KernelSU; forks may work if they implement the required interfaces |
+| Architecture | ARM64 (`arm64-v8a`) |
+| Server | Official Cheat Engine 7.7 binaries, unchanged |
+| Startup | Manual start/stop via the module Action button |
+| Hot installation | Requested when the manager advertises support |
+| Network guard | Scoped IPv4 firewall rules and monitoring; blocks discovery and ordinary app access |
+| System modifications | No system mounts, boot scripts, SELinux changes or kernel patches |
+| Dependencies | No Zygisk, LSPosed, NoMount or Sui |
 
-## Connecting from Cheat Engine
+## Installation and use
 
-The module starts `ceserver` automatically on device boot, but `adb` port forwarding still has to be created from the host computer.
+1. Stop any previous CEServer installation.
+2. Install the release ZIP in the KernelSU manager. If hot installation isn't supported, activation depends on the manager.
+3. Disable wireless debugging and disconnect other networks for initial testing.
+4. Tap the module's **Action** button to start the guarded server. Wait for the ready message.
+5. Connect a trusted PC via USB ADB:
 
-Use:
+   ```sh
+   adb forward tcp:52736 tcp:52736
+   ```
 
-```bash
-adb forward tcp:52736 tcp:52736
+6. In Cheat Engine 7.7 on the PC, select the network process connection and connect to `127.0.0.1:52736`.
+
+Tap **Action** again to stop the server. Remove the forwarding rule with:
+
+```sh
+adb forward --remove tcp:52736
 ```
 
-Then connect Cheat Engine to `127.0.0.1:52736`.
+Stop the server before updating or uninstalling the module.
 
-## Building
+## Security and compatibility
 
-```bash
-uv sync
-uv run python main.py
+> [!WARNING]
+> The official CEServer protocol is unauthenticated and the native server runs as root. The firewall guard reduces exposure but cannot guarantee isolation if Android resets the rules or another privileged process interferes. Only use it with trusted clients and systems you are authorized to inspect. Do not expose it to untrusted networks.
+
+The installer, ZIP integrity, binary provenance, and simulated startup, shutdown and firewall failure handling were checked. Real Android hardware (including Android 17), SELinux behavior, packet-level protection, extension loading and full end-to-end operation have **not** been verified. The native binaries have not undergone full malware reverse engineering. This is an experimental pre-release, not a production security guarantee.
+
+If startup fails, leave SELinux enforcing and consult the [usage and troubleshooting notes](ksu-ceserver/USAGE.txt).
+
+## Build from source
+
+The wrapper source lives in [`ksu-ceserver/`](ksu-ceserver/). Download [the official CEServer 7.7 archive](https://www.cheatengine.org/download/ceserver77.zip), then run:
+
+```sh
+cd ksu-ceserver
+python3 build.py /path/to/ceserver77.zip
 ```
 
-Artifacts are written to `build/`.
+The build verifies the archive and each payload against recorded SHA-256 hashes. ZIP metadata may differ between builds. [Release checksum](ksu-ceserver/RELEASE-SHA256.txt) · [Payload hashes](ksu-ceserver/SHA256SUMS) · [Changelog](ksu-ceserver/CHANGELOG.md)
 
-## Credits
+## Credits and project history
 
-This project was rewritten from the structure and packaging approach used by [ViRb3/magisk-frida](https://github.com/ViRb3/magisk-frida).
+- [Cheat Engine](https://www.cheatengine.org/) — original CEServer and native libraries.
+- [CLOEI/magisk-ceserver](https://github.com/CLOEI/magisk-ceserver) — original Android packaging project.
+- [ViRb3/magisk-frida](https://github.com/ViRb3/magisk-frida) — packaging approach credited by the upstream project.
+- [KernelSU](https://github.com/tiann/KernelSU) — root and module framework.
+
+This is an independently maintained downstream wrapper, not an official release of Cheat Engine or KernelSU. The original upstream 7.6 packaging remains in the repository for historical reference; use the **7.7.2-ksu** release and its dedicated build directory for this project.
