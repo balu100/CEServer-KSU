@@ -1,0 +1,49 @@
+CEServer 7.7.2-ksu — KernelSU ARM64 wrapper
+
+Original ARM64 binaries are identical to the official Cheat Engine 7.7
+archive (https://www.cheatengine.org/download/ceserver77.zip).
+SHA256SUMS lists the original payload hashes. No Zygisk, NoMount, Sui,
+boot scripts, sepolicy changes, system mounts, or remote updates.
+
+INSTALL: Stop any previous CEServer. Install from KernelSU manager.
+If the manager advertises KSU_HAS_HOT_INSTALL=true, the wrapper requests
+hot installation; otherwise activation is manager-dependent. No automatic
+start or reboot is performed by this module. The old module ID is retained
+for upgrades; legacy /data/cheatengine files are not automatically deleted.
+
+START: Tap Action in the module. Wait for 'CEServer ready'. Connect your
+trusted computer via USB ADB, then run:
+  adb forward tcp:52736 tcp:52736
+In Cheat Engine 7.7 choose the network connection at 127.0.0.1:52736.
+To stop, tap Action again. On PC:
+  adb forward --remove tcp:52736
+Stop the server before removing or updating the module. Disable wireless
+ADB and disconnect other networks for initial testing.
+
+The original server is unauthenticated. The wrapper installs narrowly
+scoped IPv4 filter rules blocking non-loopback TCP access to port 52736,
+loopback connections from UIDs other than root and shell, and UDP discovery
+on port 3296. The root-owned server is launched only after rule checks pass.
+A supervisor verifies rule order periodically and stops the server if the
+guard is missing. This is not a cryptographic security boundary: firewall
+resets have a detection window and privileged apps/ADB clients can connect.
+The original binary still binds all IPv4 interfaces. The wrapper cannot
+protect against another root process changing the rules or killing the
+supervisor. Never use on an untrusted network. While active, the rules also
+block other UDP traffic on the discovery port and local traffic on TCP 52736.
+
+If startup fails, leave SELinux enforcing and do not weaken the firewall.
+Diagnostics (ADB shell with root authorization):
+  adb shell su -c 'cat /data/adb/modules/magisk-ceserver/state/guard.log'
+  adb shell su -c 'cat /data/adb/modules/magisk-ceserver/state/server.log'
+  adb shell su -c 'sh /data/adb/modules/magisk-ceserver/control.sh status'
+On removal, the module attempts to stop its own process and remove its own
+rules. A real reboot clears volatile rules and processes if cleanup fails.
+A soft reboot is not equivalent. A real reboot also loses temporary root.
+
+Testing: Original payload hashes, installer behavior and shell syntax were
+checked; control lifecycle and firewall failure handling were exercised on
+Linux with a mock iptables and local dummy listener. No Android device,
+actual iptables packet enforcement, ARM64 execution, extension injection,
+SELinux compatibility or Cheat Engine end-to-end testing was performed.
+The closed binary payload has not undergone full reverse engineering.

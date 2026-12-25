@@ -1,0 +1,6 @@
+id=magisk-ceserver
+name=CEServer for KernelSU (USB guarded)
+version=7.7.2-ksu
+versionCode=7007002
+author=cendy (original wrapper); Cheat Engine project (binary)
+description=Manual Action start/stop; USB ADB forwarding only; no boot scripts.
